@@ -1,5 +1,8 @@
 
-# Introduction to the platform
+
+# Pitch
+
+*The following pitch might be a little out-dated, in particular in terms of the business model, as we might lean more fully into open-source now, including in terms of the user-uploaded code. And we are also considering going full non-profit.*
 
 
 ## A user-programmable platform

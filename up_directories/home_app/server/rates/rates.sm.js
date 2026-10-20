@@ -201,7 +201,7 @@ export async function fetchRatedEntities(
   let listID = arrayToHex([objID, relID], ["hex-int", "hex-int"]);
   let topSubApps = await fetch(
     "./" + (disregardDownRates ? "upRateSums.bbt" : "mixedSums.bbt") +
-    "/skList/l/" + listID + "/d/1/n/" + maxNum + "/o/" + offSet
+    "/list/s/1/l/" + listID + "/d/1/n/" + maxNum + "/o/" + offSet
   ) ?? [];
   return topSubApps.map(([subjID]) => subjID);
 }

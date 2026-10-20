@@ -220,7 +220,7 @@ export function fetchFriendList(
     fetchIsFriendOrSelf(userID).then(hasAccess => {
       if (!hasAccess) return resolve(false);
       fetchPrivate(
-        "./_friends.bbt/skList/l/" + userID +
+        "./_friends.bbt/list/s/1/l/" + userID +
         (sortOldestToNewest ? "/d/0" : "/d/1") +
         (maxNumber ? "/n/" + maxNumber : "") +
         (offset ? "/o/" + offset : "")
@@ -248,7 +248,7 @@ export function fetchFriendRequestList(
 
     // Fetch the user's incoming friend requests.
     fetchPrivate(
-      "./_friend_requests.bbt/skList/l/" + reqUserID +
+      "./_friend_requests.bbt/list/s/1/l/" + reqUserID +
       (sortOldestToNewest ? "/d/0" : "/d/1") +
       (maxNumber ? "/n/" + maxNumber : "") +
       (offset ? "/n/" + offset : "")

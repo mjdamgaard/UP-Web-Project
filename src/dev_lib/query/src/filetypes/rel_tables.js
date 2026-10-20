@@ -188,7 +188,9 @@ export async function query(
   // "[/hi/<hi>][/o/<numOffset>]/n/<maxNum>/a/<isAscending>", read and return
   // the primary-key-indexed list where the elemKey is limited by lo and hi if
   // any of them are provided, and limited by a maximum number of naxNum
-  // entries, and offset by numOffset.
+  // entries, and offset by numOffset. Or in case of a '.bbt' file, if
+  // "/s/<isScoreOrdered>" is included as a query parameter, return a score-
+  // ordered list instead.
   if (queryType === "list") {
     let procName =
       (fileExt === "att") ? "readATTList" :
@@ -208,61 +210,28 @@ export async function query(
     }
     let {
       l: listID = "", lo = "", hi, n: maxNum = 4000, o: numOffset = 0,
-      d: isDescending = false,
+      d: isDescending = false, s: isScoreOrdered = false,
     } = paramObj;
     maxNum = parseInt(maxNum);
     numOffset = parseInt(numOffset);
-    let isAscending =
-      (!isDescending || isDescending === "0" || isDescending === "false") ?
-      1 : 0;
     if (Number.isNaN(maxNum) || Number.isNaN(numOffset)) {
       throw new RuntimeError(
         `Invalid query path for a list query: ${route}`,
         callerNode, execEnv
       );
     }
-    payGas(callerNode, execEnv, {dbRead: maxNum / 100});
-    return await dbQueryHandler.queryDBProc(
-      procName,
-      [homeDirID, localPath, listID, lo, hi, maxNum, numOffset, isAscending],
-      route, options, callerNode, execEnv,
-    );
-  }
-
-  // If route equals ".../<homeDirID>/<filepath>/skList[/lo/<lo>][/hi/<hi>]" +
-  // "[/o/<numOffset>]n=<maxNum>[/a/<isAscending>]", verify the the file type
-  // is a '.bbt' file, and then read and return a list where entries are
-  // ordered by their elemScore instead, i.e. by their secondary key (SK).
-  if (queryType === "skList") {
-    if (fileExt !== "bbt") throw new RuntimeError(
-      "Secondary index lists are only implemented for the '.bbt' file type",
-      callerNode, execEnv
-    );
-    let procName = "readBBTScoreOrderedList";
-    let paramObj;
-    try {
-      paramObj = getQueryObject(queryPathSegments.slice(1));
-    }
-    catch (err) {
-      throw new RuntimeError(
-        `Invalid query path: ${route}`,
-        callerNode, execEnv
-      );
-    }
-    let {
-      l: listID = "", lo = "", hi, n: maxNum = 4000, o: numOffset = 0,
-      d: isDescending = false,
-    } = paramObj;
-    maxNum = parseInt(maxNum);
-    numOffset = parseInt(numOffset);
     let isAscending =
       (!isDescending || isDescending === "0" || isDescending === "false") ?
       1 : 0;
-    if (Number.isNaN(maxNum) || Number.isNaN(numOffset)) {
-      throw new RuntimeError(
-        `Invalid query path for a list query: ${route}`,
+    isScoreOrdered =
+      (isScoreOrdered && isScoreOrdered !== "0" && isScoreOrdered !== "false") ?
+      1 : 0;
+    if (isScoreOrdered) {
+      if (fileExt !== "bbt") throw new RuntimeError(
+        "The 's' parameter is only implemented for the '.bbt' file type",
         callerNode, execEnv
       );
+      procName = "readBBTScoreOrderedList";
     }
     payGas(callerNode, execEnv, {dbRead: maxNum / 100});
     return await dbQueryHandler.queryDBProc(

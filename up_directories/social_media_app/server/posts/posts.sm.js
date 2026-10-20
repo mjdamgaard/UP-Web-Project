@@ -101,7 +101,7 @@ export function fetchPostList(
       if (!hasAccess) return resolve(false);
 
       fetchPrivate(
-        "./_posts.bbt/skList/l/" + userID +
+        "./_posts.bbt/list/s/1/l/" + userID +
         (sortOldestToNewest ? "/d/0" : "/d/1") +
         (minTime ? "/lo/" + valueToHex(minTime, "uint(6)") : "") +
         (maxTime ? "/hi/" + valueToHex(maxTime, "uint(6)") : "") +

@@ -81,7 +81,7 @@ export const allUsersList = {
   fetchList: (lo, hi, maxNum, offset, isAscending) => {
     return new Promise(resolve => {
       fetch(
-        "../.././users.bt/skList" +
+        "../.././users.bt/list/s/1" +
         (isAscending ? "/d/0" : "/d/1") +
         (lo !== undefined ? "/lo/" + lo : "") +
         (hi !== undefined ? "/hi/" + hi : "") +

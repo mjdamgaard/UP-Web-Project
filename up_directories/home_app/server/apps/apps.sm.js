@@ -100,7 +100,7 @@ export async function updateBestSubApp(appDirID) {
   // reaching the first sub-app on the list that has 20 up-rates or more and
   // is also (semi-)trusted. 
   let topSubApps = await fetch(
-    "../rates/mixedSums.bbt/skList/l/" + appDirID + "/d/1/n/25"
+    "../rates/mixedSums.bbt/list/s/1/l/" + appDirID + "/d/1/n/25"
   ) ?? [];
   let subAppDirID;
   let len = topSubApps.length;

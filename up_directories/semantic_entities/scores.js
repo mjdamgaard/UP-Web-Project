@@ -120,7 +120,7 @@ export function fetchUserScoreHexList(
     Promise.all([qualIDProm, userIDProm]).then(([qualID, userID]) => {
       let listIDHex = valueToHex(qualID + "-" + userID, "string");
       fetch(
-        "~/userScores.bbt/skList/l/" + listIDHex +
+        "~/userScores.bbt/list/s/1/l/" + listIDHex +
           (isAscending ? "/d/0" : "/d/1") +
           (!loHex ? "" : "/lo/" + loHex) +
           (!hiHex ? "" : "/hi/" + hiHex) +
@@ -225,7 +225,7 @@ export function fetchScoreHexList(
       let listID = listIDParts.join("-");
       let listIDSegment = listID ? "/l/" + valueToHex(listID, "string") : "";
       fetch(
-        tableFilePath + "/skList" + listIDSegment +
+        tableFilePath + "/list/s/1" + listIDSegment +
           (isAscending ? "/d/0" : "/d/1") +
           (!loHex ? "" : "/lo/" + loHex) +
           (!hiHex ? "" : "/hi/" + hiHex) +
