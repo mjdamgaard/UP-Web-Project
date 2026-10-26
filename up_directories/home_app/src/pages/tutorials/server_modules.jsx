@@ -615,14 +615,18 @@ const page = <div className="page text-page">
     We also have a "hex-int" data type, which is used to for hexadecimal
     strings as well, but rather than using alphanumerical collation, the
     "hex-int" data type collates the strings according to their numerical
-    values (removing any leading pairs of zeros in the string).
+    values. (Any leading zeros will be removed before the conversion.)
+    For example, "1000" will be collated as greater than "20" for the "hex-int"
+    type, whereas for the "hex-string" type, "1000" is considered less than
+    "20".
   </p>
   <p>
-    Then there are of course the integer data types, which includes both signed
-    and unsigned integers. The signed integer types are of the form "int(n)",
-    where 'n' is a placeholder for an integer between 1 and 6 (inclusive),
-    which determines the number of bytes used to store the integer. And
-    similarly, the unsigned integer types are of the form "uint(n)".
+    We of course also have regular integer data types, which includes
+    both signed and unsigned integers. The signed integer types are of the form
+    "int(n)", where 'n' is a placeholder for an integer between 1 and 6
+    (inclusive), which determines the number of bytes used to store the
+    integer. And similarly, the unsigned integer types are of the form
+    "uint(n)".
   </p>
   <p>
     Lastly there are the floating-point value types, which are of the form
@@ -641,10 +645,145 @@ const page = <div className="page text-page">
 
   <h3>Transactions</h3>
   <p>
-    ...
+    If an SMF makes several queries to database table files in a row, it is
+    often useful to be able to gather these queries into a single transaction,
+    such that the queries either all succeed or all fail.
   </p>
-
-
+  <p>
+    For example, in the example above showcasing the BBT files, we first
+    inserted the text of a new post in an ATT file, then inserted the
+    associated number of likes in a BBT file. However, there is no guarantee
+    that an SMF will run to completion from beginning to end, especially since
+    the client might run out of resource tokens (also referred to as "gas") in
+    the middle of the execution. Thus, it might happen that a post text will be
+    inserted, but the entry in the BBT table which makes the post visible on
+    the given wall will never be inserted.
+  </p>
+  <p>
+    In order to prevent such data inconsistency, one can use the 'connection'
+    library, which exports a getConnection() function to get a database
+    connection with which to start new transactions. In this section, we
+    will cover the most basic uses of this function.
+  </p>
+  <p>
+    If we take the example of inserting a new post together with a like number
+    (which should start at zero when the post is submitted), an SMF that does
+    this in a consistent way can be defined as follows.
+  </p>
+  <p>
+    <code className="jsx">{[
+      'import {getConnection} from \'connection\';\n',
+      'import {post} from \'query\';\n',
+      'import {valueToHex} from \'hex\';\n',
+      '\n',
+      'export async function submitPost(text) {\n',
+      '  // Get a connection with a new transaction started.\n',
+      '  let conn = await getConnection(5000, true);\n',
+      '  let options = {connection: conn};\n',
+      '  \n',
+      '  // Pass the connection as the third \'options\' argument to post()\n',
+      '  // when inserting the text and the initial like number (0).\n',
+      '  let postID = await post(\n',
+      '    "DIRECTORY_PATH/posts.att/insert", text, options\n',
+      '  );\n',
+      '  let likesHex = valueToHex(0, "uint(4)");\n',
+      '  await post(\n',
+      '    "DIRECTORY_PATH/liked_posts.bbt/insert/k/" + postID +\n',
+      '      "/s/" + likesHex,\n',
+      '    undefined, options\n',
+      '  );\n',
+      '  // End the connection, which also commits the transaction.\n',
+      '  conn.end();\n',
+      '}',
+    ]}</code>
+  </p>
+  <p>
+    As shown here, getConnection() thus returns a connection object, which can
+    be passed to the query functions, fetch(), fetchPrivate(), and post(),
+    through an additional 'options' argument. For post(), the 'options'
+    argument is the third argument, whereas it is the second argument for
+    fetch() and fetchPrivate().
+  </p>
+  <p>
+    The first argument of getConnection() is the maximal number of milliseconds
+    to wait for the connection before failing. And the second (optional)
+    argument is a boolean value for whether to automatically start a new
+    transaction as the beginning. Otherwise, transactions can be started by
+    calling conn.startTransaction(). And more importantly, a transaction can be
+    either committed or rolled back by calling conn.commit() or conn.rollback(),
+    respectively.
+  </p>
+  <p>
+    The getConnection() function also has a third optional 'lockName' argument,
+    which, if defined, makes the function call wait for a lock of the given
+    name as well. This is useful when you not only want the queries of the
+    transaction either fail or succeed as a group, but you also want to prevent
+    other similar transactions to happen at the same time, in parallel. By
+    using locks, you can thus make transactions wait for one another.
+  </p>
+  <p>
+    For example, if we want to define an SMF for users to submit a like to a
+    given post, call it likePost(), we need to first fetch the current number
+    of likes in order to calculate the new number of likes (increasing the
+    number by 1). However, if two calls to likePost() are allowed to run in
+    parallel, they might both fetch the same initial number of likes, before
+    either of them has posted the new like number, and thus end up posting the
+    same final number of likes, only increasing the number by 1 rather than 2.
+    Therefore, we need to be able to make them wait for one another, and this
+    can achieved by using the 'lockName' argument as follows.  
+  </p>
+  <p>
+    <code className="jsx">{[
+      'import {getConnection} from \'connection\';\n',
+      'import {fetch, post} from \'query\';\n',
+      'import {valueToHex, valueFromHex} from \'hex\';\n',
+      'import {verifyType} from \'type\';\n',
+      '\n',
+      'export async function submitLike(postID) {\n',
+      '  // Verify that postID is a hexadecimal string.\n',
+      '  verifyType(postID, "hex");\n',
+      '  \n',
+      '  // Get a connection, with a new transaction, and an acquired lock.\n',
+      '  let conn = await getConnection(5000, true, "likes");\n',
+      '  let options = {connection: conn};\n',
+      '  \n',
+      '  // Fetch the current number of likes, then post the same entry with\n',
+      '  // the number of likes increased by 1.\n',
+      '  let [likesHex] = await fetch(\n',
+      '    "DIRECTORY_PATH/liked_posts.bbt/entry/k/" + postID, options\n',
+      '  );\n',
+      '  let likes = valueFromHex(likesHex, "uint(4)");\n',
+      '  let newLikesHex = valueToHex(likes + 1, "uint(4)");\n',
+      '  await post(\n',
+      '    "DIRECTORY_PATH/liked_posts.bbt/insert/k/" + postID +\n',
+      '      "/s/" + newLikesHex,\n',
+      '    undefined, options\n',
+      '  );\n',
+      '  \n',
+      '  // End the connection, which also commits the transaction, and\n',
+      '  // releases the lock.\n',
+      '  conn.end();\n',
+      '}',
+    ]}</code>
+  </p>
+  <p>
+    (This implementation does not prevent a user from liking the same post
+    more than once. In order to prevent this, one might utilize
+    an additional BT file to keep track of which users has liked which posts.) 
+  </p>
+  <p>
+    Here we thus let getConnection() wait until it can get a lock called
+    "likes" before it returns. And only when we finally call conn.end() will
+    this lock be released again, allowing other calls to submitLike() to
+    continue.   
+  </p>
+  <p>
+    All lock names, such as "likes" in this case, will automatically get the ID
+    of the given home directory prefixed to it, which means that locks acquired
+    from two different home directories will not block each other, but locks
+    acquired from SMs within the same home directory will, even if they are
+    located within different subdirectories.   
+  </p>
 
 
 
