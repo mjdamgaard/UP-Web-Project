@@ -213,7 +213,7 @@ export function render() {
     </p>
     <p>
       Lastly, if you try clicking on the app called 'Home app,' you will see
-      that you are lead to an app that is identical to the home page.
+      that you are led to an app that is identical to the home page.
       This is because the home page is a user-uploaded app itself, and can
       therefore also be forked and modified freely by the users, like any other
       app!

@@ -27,7 +27,7 @@ const page = <div className="page text-page">
   </p>
   <p>
     When a server module function (SMF) is called by a client, the function
-    get special privileges to write data to the files in the same home
+    gets special privileges to write data to the files in the same home
     directory as the SM, and to read data of private files in that directory.
   </p>
   <p>
@@ -37,7 +37,7 @@ const page = <div className="page text-page">
   <h3>Follow along</h3>
   <p>
     Similarly to some of the earlier tutorials, we have also prepared a
-    directory for this tutorial which you can upload an edit in order to
+    directory for this tutorial that you can upload an edit in order to
     follow along. To do so, run the following command in a terminal opened
     inside the downloaded directory.
   </p>

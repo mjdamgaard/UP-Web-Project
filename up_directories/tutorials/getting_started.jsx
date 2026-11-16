@@ -205,7 +205,7 @@ const page = <div className="text-page">
     </p>
     <p>
       If you follow the first link in this list, after making sure that you
-      have typed in the correct HOME_DIR_ID, you will be lead to a file browser
+      have typed in the correct HOME_DIR_ID, you will be led to a file browser
       app where you can browse the files that you have just uploaded.
     </p>
     <p>

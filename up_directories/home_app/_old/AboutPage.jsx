@@ -49,7 +49,7 @@ const page = <div className="text-page">
       "order depends on how the users have scored each " +
       "component. And if you click on the element at the very top of the " +
       "list, called 'Index page 1.0,' and then click on 'View component,' " +
-      "you will see that you are lead to a page with the exact same content " +
+      "you will see that you are led to a page with the exact same content " +
       "as that of the current index page."
     }</p>
     <p>
