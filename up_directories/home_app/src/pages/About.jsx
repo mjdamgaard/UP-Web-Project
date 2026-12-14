@@ -83,7 +83,7 @@ export function render() {
       seem more and more meaningless as time goes on.
     </p>
     <p>
-      The only way to truly embrace the powers of AI is thus to also embrace
+      The only way to truly utilize the potential of AI is thus to also embrace
       this technology of a user-programmable platform, and allow the creativity
       of the users to be set free.
     </p>

@@ -2,7 +2,6 @@
 import * as ILink from 'ILink';
 import * as ELink from 'ELink';
 import * as VariableAppLinks from "./VariableAppLinks.jsx";
-import {hexToArray, arrayToHex} from 'hex';
 
 
 
@@ -56,7 +55,7 @@ const page = <div className="page text-page">
     ]}</code>
   </p>
   <p>
-    And insert the resulting home directory ID in the following field to get a
+    Then insert the resulting home directory ID in the following field to get a
     link to the uploaded app.
   </p>
   <p>
@@ -111,14 +110,14 @@ const page = <div className="page text-page">
     ]}</code>
   </p>
   <p>
-    Note again that the 'sm.js' file extension declares that the file is an
-    SM, which allows its exported functions, in this case readFile(),
-    to be called by the client.
+    Note again that the 'sm.js' file extension declares that the file is a
+    server module (SM), which allows its exported functions, in this case
+    readFile(), to be called by the client.
   </p>
   <p>
     The module can be seen to import two different functions from the built-in
     libraries, 'query' and 'request'. The first of these functions,
-    fetchPrivate() is used to make private queries, such as in this case where
+    fetchPrivate(), is used to make private queries, such as in this case where
     it is used to read server/_prv_file.txt. And
     getRequestingUserID() is used to get the ID of the requesting user, if the
     request contains that information.
@@ -163,7 +162,7 @@ const page = <div className="page text-page">
     If you do this, and re-upload your directory, you will now see that
     your app displays the contents of the file after you click the
     button, provided that you are logged in as the right user.
-    And unless you have edited the file (which you are free to try), these
+    And unless you have edited the file (which you are free to try), the
     file contents should read: "I am a private text from a private file."
   </p>
   <p>
@@ -177,16 +176,16 @@ const page = <div className="page text-page">
     Apart from fetchPrivate() which you saw in the previous section, the
     built-in 'query' library also contains a fetch() function and a post()
     function. All these three functions can be used both client-side and
-    server-side, and they each have a different levels of permissions.
+    server-side, and they each have different levels of permissions.
   </p>
   <p>
-    The post() function will allow you both to write to files, and to read from
-    private files as well as public ones. The fetchPrivate() function, on the
+    The post() function will allow you to write to files as well as to read
+    from both private and public files. The fetchPrivate() function, on the
     other hand, will not allow you write to files, but will still allow you to
     read from any file. And lastly, fetch() will only allow you to read from
     public files, and it will also not provide any information about the
-    requesting user to the server, which means that the getRequestingUserID()
-    function from before will return undefined.
+    requesting user to the server, which means that getRequestingUserID()
+    from before will simply return undefined.
   </p>
   <p>
     The increased permissions of post() and fetchPrivate() also come with the
@@ -198,9 +197,9 @@ const page = <div className="page text-page">
     client-side when the user is not logged in.
   </p>
   <p>
-    It is also worth noting that the post() function accepts a second argument,
-    after the route argument, which can be used to supply any kind data,
-    including serializable objects, to the query. In particular for "/callSMF"
+    It is also worth noting that post() accepts a second argument,
+    after the route argument, which can be used to supply any kind data to the
+    query, including serializable objects. In particular for "/callSMF"
     routes, this post data can be used to supply an array of arguments to the
     given SMF.
   </p>
@@ -209,7 +208,7 @@ const page = <div className="page text-page">
 
   <h3>Database table files</h3>
   <p>
-    While you can create while you can make an SMF create or write to text
+    While you <i>can</i> make an SMF create or write to text
     files, it is not recommended, since the changes will be discarded as soon
     as you use the server_interface.js program to update your directory again.
     Instead you can use a special type of files called 'database table
@@ -218,7 +217,7 @@ const page = <div className="page text-page">
   </p>
   <p>
     A database table file is a file that implements a database relation
-    similarly to a
+    similarly to an
     <ELink key="link-sql" href="https://www.w3schools.com/sql/sql_intro.asp" >
       SQL
     </ELink>
@@ -239,8 +238,8 @@ const page = <div className="page text-page">
     For instance, suppose we have a database table file called 'posts.att'.
     (The '.att' file extension can be used to store texts, as we will see
     in a moment.)
-    The entries/rows of this 'posts' table can then be fetched via the
-    following kind of route,
+    The entries of this 'posts.att' table can then be
+    fetched via the following kind of route,
   </p>
   <p>
     <code className="jsx">{[
@@ -250,9 +249,9 @@ const page = <div className="page text-page">
     ]}</code>
   </p>
   <p>
-    where "DIRECTORY_PATH" is a placeholder for the path to the directory where
+    Here "DIRECTORY_PATH" is a placeholder for the path to the directory where
     the 'posts.att' file is located, and "ENTRY_KEY" as a placeholder for a
-    unique hexadecimal string that identifies the given entry/row of the table. 
+    unique hexadecimal string that identifies the given entry of the table. 
   </p>
   <p>
     Or if you want to insert an entry, you can use the following kind of route
@@ -273,8 +272,8 @@ const page = <div className="page text-page">
   </p>
   <p>
     CAUTION: Do not move or rename a database table file once it contains data,
-    unless you have already extracted all the data from it that you
-    need, since the server_interface.js program will treat this as a file
+    unless you have already extracted all the data that you need from it, since
+    the server_interface.js program will treat this as a file
     deletion when you re-upload the directory, and will remove the server-side
     file along with all its data.
   </p>
@@ -300,7 +299,7 @@ const page = <div className="page text-page">
   </p>
   <p>
     We have already seen examples of the "/entry" and "/insert" queries above,
-    which respectively fetch an existing entry/row and insert a new one. You
+    which respectively fetch an existing entry and insert a new one. You
     can also delete a given entry with a "/delete" query, as in the following
     example.
   </p>
@@ -312,7 +311,7 @@ const page = <div className="page text-page">
     ]}</code>
   </p>
   <p>
-    And you can fetch several entries/rows at once using a "/list" query, as
+    And you can fetch several entries at once using a "/list" query, as
     in the following example, which also shows how the return value is a
     two-dimensional array where each row contains the key and the text payload
     of the given entry.
@@ -331,11 +330,11 @@ const page = <div className="page text-page">
   </p>
   <p>
     The "/list" queries can also take an optional list of parameters,
-    which appended after the "/list" segment in segment pairs of
+    which are appended after the "/list" segment in segment pairs of
     "/PARAMETER_NAME/PARAMETER_VALUE".
     For instance, if you want to use a different offset for the list query, and
     start at e.g. the 100th entry in the list, you can append "/o/100" to the
-    route, like so.
+    route, like so:
   </p>
   <p>
     <code className="jsx">{[
@@ -350,15 +349,15 @@ const page = <div className="page text-page">
     ]}</code>
   </p>
   <p>
-    The 'o' parameter thus stands for 'offset,' its values represent (decimal
+    The 'o' parameter stands for 'offset,' and its values represent (decimal
     and zero-indexed) offset values, with a default value of 0.
   </p>
   <p>
-    There is also an 'n' parameter, which represents a maximal (decimal) number
-    of entries/rows you wish to receive. And there are 'lo' and 'hi' parameters,
-    which respectively put a lower and a upper limit on the hexadecimal entry
-    key. And lastly, there is a boolean 'd' parameter that determines if the
-    list should be in descending order.
+    There is also an 'n' parameter which represents a maximal (decimal) number
+    of entries you wish to receive. Then there are two parameters called 'lo'
+    and 'hi,' which respectively put a lower and an upper limit on the
+    hexadecimal entry key. And lastly, there is a boolean 'd' parameter that
+    determines if the list should be in descending order.
   </p>
   <p>
     So for example, if you want to fetch a descending list of all entries with
@@ -375,7 +374,7 @@ const page = <div className="page text-page">
   </p>
   <p>
     Note that these parameter segments should always come in adjacent
-    name--value pairs, such that every odd segment is a name and every even
+    name–value pairs, such that every odd segment is a name and every even
     segment is a corresponding value. But apart from that, the order of the
     parameter segments does not matter. And for the "/list" queries, all the
     parameters are optional.
@@ -391,12 +390,8 @@ const page = <div className="page text-page">
   <p>
     <code className="sql">{[
       'CREATE TABLE BinaryKeyEntries (\n',
-      '  entry_key VARBINARY(255) NOT NULL,\n',
-      '  entry_payload VARBINARY(255) NOT NULL DEFAULT "",\n',
-      '  PRIMARY KEY (\n',
-      '    entry_key,\n',
-      '    entry_payload\n',
-      '  )\n',
+      '  entry_key VARBINARY(255) PRIMARY KEY,\n',
+      '  entry_payload VARBINARY(255) NOT NULL DEFAULT ""\n',
       ')',
     ]}</code>
   </p>
@@ -409,10 +404,11 @@ const page = <div className="page text-page">
     The the '.bt' files support the same types of queries as the '.att'
     files, namely "/insert", "/delete", "/entry", and "/list", and with a
     similar set of parameters. But the main difference is that the API expects
-    the entry keys to be hexadecimal strings (which are converted to binary
-    strings when stored), and similarly for the entry payloads, with a maximal
-    length of 2×255. Also, the entry key is a mandatory parameter for "/insert"
-    queries. 
+    the entry payloads to be hexadecimal strings with a length of up to 255×2
+    characters (representing up to 255 bytes of data), and similarly for the
+    entry keys, with means that these can also be up to 255×2 characters in
+    length. Also, the entry key is here a mandatory parameter for "/insert"
+    queries, not an optional one. 
   </p>
   <p>
     An "/insert" and an "/entry" query to a '.bt' file could thus look as
@@ -439,7 +435,7 @@ const page = <div className="page text-page">
   <p>
     To give an example, suppose you want a table of movies, identified by a
     title and a year, and you want to store a floating-point rating score 
-    for each movie, going from -10 to 10, and with a precision of 2 bytes,
+    for each movie, going from -10 to 10, with a precision of 2 bytes,
     along with the number of users who has rated the movie. You can achieve
     this by using the functions arrayToHex() and hexToArray() as follows.
   </p>
@@ -466,7 +462,7 @@ const page = <div className="page text-page">
       '  ); // returns the same payloadHex string as was inserted\n',
       '\n',
       '  payloadArr = hexToArray(payloadHex, payloadTypeArr);\n',
-      '  // returns [7.4, 123456] (approximately)\n',
+      '  // returns [7.4, 123456] (approximately).\n',
       '}',
     ]}</code>
   </p>
@@ -522,7 +518,7 @@ const page = <div className="page text-page">
       '//   ["NEWEST_POST_ID", "LIKE_NUMBER_HEX", "EMPTY_PAYLOAD_HEX"],\n',
       '//   ["SECOND_NEWEST_POST_ID", "LIKE_NUMBER_HEX", "EMPTY_PAYLOAD_HEX"],\n',
       '//   ..."\n',
-      '// ]',
+      '// ]\n',
       '\n',
       '// Fetch a list ordered by likes instead, in descending order.\n',
       'await fetch(\n',
@@ -538,7 +534,7 @@ const page = <div className="page text-page">
   <p>
     The important takeaways from this example is that BTT files have an extra
     's' parameter when inserting an entry, which represents a "score" value
-    for the entry. And for 'list' queries, there is also an boolean 's'
+    for the entry. And for "/list" queries, there is also an boolean 's'
     parameter, which in this case determines if the list should be ordered with
     respect to the score value rather than the entry key.
   </p>
@@ -574,7 +570,7 @@ const page = <div className="page text-page">
   </p>
   <p>
     The advantage of using this list ID ('l') parameter is that whenever you
-    make a 'list' query, only the entries for the given list ID will be
+    make a "/list" query, only the entries for the given list ID will be
     returned, including when querying for a score-ordered list (i.e. with a
     truthy 's' parameter). 
   </p>
@@ -596,7 +592,7 @@ const page = <div className="page text-page">
     instead, also exported by the same library.
   </p>
   <p>
-    In this section, we now go over some of the different data types that are
+    In this section, we go over some of the different data types that are
     supported by these functions, and how these datatypes are collated.
   </p>
   <p>
@@ -632,7 +628,7 @@ const page = <div className="page text-page">
     Lastly there are the floating-point value types, which are of the form
     "float(lo?, hi?, n)", where the question marks denote that the given
     parameter is optional and can be omitted, namely by substituting it for an
-    empty string. (The spaces after the commas can also be omitted.)
+    empty string. (The spaces can also always be omitted.)
     The 'lo' parameter is a (signed) floating-point number which,
     if included, puts a lower limit on the range. And similarly, the 'hi'
     parameter, if included, puts an upper limit on the range. Lastly, the 'n'
@@ -708,7 +704,7 @@ const page = <div className="page text-page">
     The first argument of getConnection() is the maximal number of milliseconds
     to wait for the connection before failing. And the second (optional)
     argument is a boolean value for whether to automatically start a new
-    transaction as the beginning. Otherwise, transactions can be started by
+    transaction at the beginning. Otherwise, transactions can be started by
     calling conn.startTransaction(). And more importantly, a transaction can be
     either committed or rolled back by calling conn.commit() or conn.rollback(),
     respectively.
@@ -769,7 +765,7 @@ const page = <div className="page text-page">
   <p>
     (This implementation does not prevent a user from liking the same post
     more than once. In order to prevent this, one might utilize
-    an additional BT file to keep track of which users has liked which posts.) 
+    an additional BT file to keep track of which users have liked which posts.) 
   </p>
   <p>
     Here we thus let getConnection() wait until it can get a lock called
@@ -795,9 +791,6 @@ const page = <div className="page text-page">
       </ILink>
     </div>
     <div className="next-link">
-      <ILink key="link-tut-5-2" href="../server-modules">
-        Next tutorial
-      </ILink>
     </div>
   </footer>
 </div>;
